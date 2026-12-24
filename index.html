@@ -131,6 +131,7 @@
       aspect-ratio: 16 / 10;
       background: #e9e4da;
       overflow: hidden;
+      cursor: zoom-in;
     }
 
     .palace-media img {
@@ -138,6 +139,11 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: transform 0.25s ease;
+    }
+
+    .palace-media:hover img {
+      transform: scale(1.03);
     }
 
     .order-badge {
@@ -150,6 +156,20 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .zoom-hint {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(29, 33, 32, 0.72);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      pointer-events: none;
     }
 
     .save-btn {
@@ -224,7 +244,8 @@
       gap: 8px;
     }
 
-    .map-link {
+    .map-link,
+    .detail-btn {
       flex: 1 1 auto;
       text-align: center;
       text-decoration: none;
@@ -235,12 +256,167 @@
       border: 1px solid var(--line);
       color: var(--ink);
       background: var(--surface);
+      cursor: pointer;
+    }
+
+    .detail-btn {
+      flex-basis: 100%;
+      background: var(--accent-soft);
+      border-color: #e6cbc6;
+      color: var(--accent);
     }
 
     .map-link.primary {
       background: var(--ink);
       border-color: var(--ink);
       color: #fff;
+    }
+
+    /* Lightbox (Full-screen photo viewer) */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 14, 14, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      position: relative;
+      max-width: 1100px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .lightbox-inner img {
+      max-width: 100%;
+      max-height: 82vh;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .lightbox-caption {
+      color: #f3f1ec;
+      margin-top: 12px;
+      font-size: 0.95rem;
+    }
+
+    .close-overlay-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #111;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 1010;
+    }
+
+    /* Detail Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 20, 20, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 900;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      background: var(--surface);
+      border-radius: 18px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      position: relative;
+    }
+
+    .modal-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .modal-section {
+      margin-top: 16px;
+    }
+
+    .modal-section h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 580px) {
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .info-box {
+      background: #f8f6f1;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.9rem;
+    }
+
+    .info-box strong {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .map-frame-wrap {
+      margin-top: 10px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      aspect-ratio: 16 / 9;
+      background: #eee9df;
+    }
+
+    .map-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
     }
   </style>
 </head>
@@ -262,6 +438,20 @@
     <main class="palace-grid" id="palaceGrid"></main>
   </div>
 
+  <!-- Full-screen Lightbox -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button type="button" class="close-overlay-btn" id="lightboxClose" aria-label="Close photo">×</button>
+    <div class="lightbox-inner">
+      <img id="lightboxImg" src="" alt="" />
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <!-- Detail & Map Modal -->
+  <div class="modal-backdrop" id="detailModal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" id="modalContent"></div>
+  </div>
+
   <script>
     const PALACES = [
       {
@@ -270,6 +460,7 @@
         photo: "./assets/palace_gyeongbokgung_hero_1600.jpg",
         googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Gyeongbokgung+Palace+Seoul",
         naverMapUrl: "https://map.naver.com/v5/search/%EA%B2%BD%EB%B3%B5%EA%B6%81",
+        mapEmbedUrl: "https://maps.google.com/maps?q=Gyeongbokgung%20Palace%20Seoul&t=&z=16&ie=UTF8&iwloc=&output=embed",
         ko: {
           kicker: "조선의 법궁 · 대표 코스",
           name: "경복궁",
@@ -277,6 +468,13 @@
           alt: "경복궁 전각과 북악산 전경",
           summary: "조선 왕조의 중심 궁궐로 규모가 가장 크며, 근정전·경회루 동선과 첫 방문객 코스로 적합합니다.",
           tip: "오전 일찍 방문하면 인파가 덜하고 인근 북촌·서촌 이동이 수월합니다.",
+          history: "1395년 태조 이성계가 창건한 조선 제일의 법궁입니다. 임진왜란으로 소실되었다가 고종 때 흥선대원군의 주도로 중건되었으며, 왕의 즉위식과 외교 행사가 열리던 정치·의례의 중심지입니다.",
+          highlights: "광화문 → 흥례문 → 근정전(정전) → 경회루(연회 누각) → 향원정 순으로 둘러보면 건축미와 조경을 균형 있게 볼 수 있습니다.",
+          hours: "09:00 ~ 18:00 (계절별 변동)",
+          closed: "매주 화요일 휴궁",
+          admission: "성인 3,000원 (한복 착용 시 무료)",
+          route: "3호선 경복궁역 5번 출구 · 소요 약 1.5~2시간",
+          detailBtn: "상세 설명 & 지도 보기",
           gmap: "Google Maps",
           nmap: "네이버 지도"
         },
@@ -287,6 +485,13 @@
           alt: "Gyeongbokgung Palace halls with Mount Bugaksan behind",
           summary: "The largest of Seoul's Five Grand Palaces, anchored by Geunjeongjeon Hall and Gyeonghoeru Pavilion.",
           tip: "Arrive early for quieter courtyards and easy walks toward Bukchon or Seochon.",
+          history: "Founded in 1395 as the primary royal palace of the Joseon Dynasty, Gyeongbokgung served as the seat of state ceremonies and royal authority.",
+          highlights: "Follow Gwanghwamun, Geunjeongjeon Throne Hall, Gyeonghoeru Pavilion, and Hyangwonjeong Pond for the classic first-time route.",
+          hours: "09:00 – 18:00 (seasonal)",
+          closed: "Closed Tuesdays",
+          admission: "KRW 3,000 (free in hanbok)",
+          route: "Gyeongbokgung Sta. (Line 3) · ~1.5–2 hrs",
+          detailBtn: "Details & Map",
           gmap: "Google Maps",
           nmap: "Naver Map"
         }
@@ -297,6 +502,7 @@
         photo: "./assets/palace_changdeokgung_hero_1600.jpg",
         googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Changdeokgung+Palace+Seoul",
         naverMapUrl: "https://map.naver.com/v5/search/%EC%B0%BD%EB%8D%95%EA%B6%81",
+        mapEmbedUrl: "https://maps.google.com/maps?q=Changdeokgung%20Palace%20Seoul&t=&z=16&ie=UTF8&iwloc=&output=embed",
         ko: {
           kicker: "유네스코 세계유산 · 후원 예약 필수",
           name: "창덕궁",
@@ -304,6 +510,13 @@
           alt: "창덕궁 인정전과 후원 연못 풍경",
           summary: "지형을 살린 배치와 인정전·후원이 돋보이며, 유네스코 세계유산으로 등재된 궁궐입니다.",
           tip: "후원(비원) 관람은 회차별 인원 제한이 있으므로 사전 예약 여부를 먼저 확인하세요.",
+          history: "1405년 이궁으로 지어졌으나 경복궁 복구 전까지 약 270년간 실질적인 정궁 역할을 했습니다. 자연 지형을 거스르지 않은 한국 궁궐 조경의 정수로 평가받습니다.",
+          highlights: "돈화문 → 인정전 → 낙선재 권역과 함께 부용지·애련지·연경당이 이어지는 후원(비원) 코스가 핵심입니다.",
+          hours: "09:00 ~ 18:00 (계절별 변동)",
+          closed: "매주 월요일 휴궁",
+          admission: "전각 3,000원 / 후원 별도 예약",
+          route: "3호선 안국역 3번 출구 · 소요 약 2~2.5시간",
+          detailBtn: "상세 설명 & 지도 보기",
           gmap: "Google Maps",
           nmap: "네이버 지도"
         },
@@ -314,6 +527,13 @@
           alt: "Changdeokgung Palace courtyard and Secret Garden pond",
           summary: "Renowned for integrating pavilions into forested slopes, highlighted by Injeongjeon and the Secret Garden.",
           tip: "Check timed-entry availability for Huwon (Secret Garden) before planning your day.",
+          history: "Built in 1405 and inscribed as a UNESCO World Heritage site, Changdeokgung served as the primary royal residence for over two centuries.",
+          highlights: "Pair Injeongjeon Hall and Nakseonjae with a guided walk through Huwon (Buyongji Pond and pavilions).",
+          hours: "09:00 – 18:00 (seasonal)",
+          closed: "Closed Mondays",
+          admission: "KRW 3,000 + Secret Garden fee",
+          route: "Anguk Sta. (Line 3) · ~2–2.5 hrs",
+          detailBtn: "Details & Map",
           gmap: "Google Maps",
           nmap: "Naver Map"
         }
@@ -324,6 +544,7 @@
         photo: "./assets/palace_changgyeonggung_hero_1600.jfif",
         googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Changgyeonggung+Palace+Seoul",
         naverMapUrl: "https://map.naver.com/v5/search/%EC%B0%BD%EA%B2%BD%EA%B6%81",
+        mapEmbedUrl: "https://maps.google.com/maps?q=Changgyeonggung%20Palace%20Seoul&t=&z=16&ie=UTF8&iwloc=&output=embed",
         ko: {
           kicker: "창덕궁 연계 산책 · 온실",
           name: "창경궁",
@@ -331,6 +552,13 @@
           alt: "창경궁 춘당지와 전각 산책로",
           summary: "창덕궁과 인접해 연계 관람하기 좋고, 온실과 연못 주변 산책로가 차분한 분위기를 줍니다.",
           tip: "창덕궁과 묶어 반나절 코스로 잡으면 이동 동선을 아낄 수 있습니다.",
+          history: "성종이 세 대비를 모시기 위해 수강궁 터에 창건한 궁궐입니다. 일제강점기 훼손 이후 복원 사업을 거쳐 현재의 전각과 연못 경관을 되찾았습니다.",
+          highlights: "명정전, 춘당지 연못 산책로, 그리고 근대 건축 유산인 대온실이 사진 촬영과 산책에 좋습니다.",
+          hours: "09:00 ~ 21:00 (입장 마감 20:00)",
+          closed: "매주 월요일 휴궁",
+          admission: "성인 1,000원 (합리적 입장료)",
+          route: "4호선 혜화역 4번 출구 · 소요 약 1~1.5시간",
+          detailBtn: "상세 설명 & 지도 보기",
           gmap: "Google Maps",
           nmap: "네이버 지도"
         },
@@ -341,6 +569,13 @@
           alt: "Changgyeonggung Palace pond and walking paths",
           summary: "Set beside Changdeokgung with calmer garden paths, ponds, and a historic glasshouse.",
           tip: "Pair it with Changdeokgung for a compact half-day palace loop.",
+          history: "Originally built in the 15th century for royal queen mothers, Changgyeonggung offers serene ponds and restored Joseon halls.",
+          highlights: "Walk around Chundangji Pond, visit Myeongjeongjeon Hall, and see the historic Grand Greenhouse.",
+          hours: "09:00 – 21:00 (last entry 20:00)",
+          closed: "Closed Mondays",
+          admission: "KRW 1,000",
+          route: "Hyehwa Sta. (Line 4) · ~1–1.5 hrs",
+          detailBtn: "Details & Map",
           gmap: "Google Maps",
           nmap: "Naver Map"
         }
@@ -351,6 +586,7 @@
         photo: "./assets/palace_deoksugung_hero_1600.jpg",
         googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Deoksugung+Palace+Seoul",
         naverMapUrl: "https://map.naver.com/v5/search/%EB%8D%95%EC%88%98%EA%B6%81",
+        mapEmbedUrl: "https://maps.google.com/maps?q=Deoksugung%20Palace%20Seoul&t=&z=16&ie=UTF8&iwloc=&output=embed",
         ko: {
           kicker: "시청역 접근성 · 석조전",
           name: "덕수궁",
@@ -358,6 +594,13 @@
           alt: "덕수궁 중화전과 석조전 일대",
           summary: "시청역 접근성이 뛰어나며 대한제국기 건축과 돌담길 산책을 함께 즐기기 좋습니다.",
           tip: "저녁 조명 시간대나 덕수궁 돌담길 코스와 함께 배치하면 만족도가 높습니다.",
+          history: "임진왜란 이후 선조가 임시 거처로 쓰면서 궁의 면모를 갖추었고, 고종이 대한제국을 선포한 뒤 근대 외교·건축이 공존하는 특별한 공간이 되었습니다.",
+          highlights: "대한문 수문장 교대, 중화전, 석조전과 석어당이 어우러진 풍경, 그리고 인근 덕수궁 돌담길이 대표적입니다.",
+          hours: "09:00 ~ 21:00 (입장 마감 20:00)",
+          closed: "매주 월요일 휴궁",
+          admission: "성인 1,000원",
+          route: "1·2호선 시청역 1·2번 출구 · 소요 약 1시간",
+          detailBtn: "상세 설명 & 지도 보기",
           gmap: "Google Maps",
           nmap: "네이버 지도"
         },
@@ -368,6 +611,13 @@
           alt: "Deoksugung Palace traditional halls and Seokjojeon",
           summary: "Steps from City Hall Station, blending traditional timber halls with Korean Empire architecture.",
           tip: "Great for late-afternoon visits paired with the Deoksugung Doldam-gil stone wall path.",
+          history: "Associated with the Korean Empire era, Deoksugung juxtaposes classical Joseon halls with Neo-Classical stone buildings.",
+          highlights: "Daehanmun Gate, Junghwajeon Hall, Seokjojeon Hall, and the adjacent stone-wall promenade.",
+          hours: "09:00 – 21:00 (last entry 20:00)",
+          closed: "Closed Mondays",
+          admission: "KRW 1,000",
+          route: "City Hall Sta. (Lines 1–2) · ~1 hr",
+          detailBtn: "Details & Map",
           gmap: "Google Maps",
           nmap: "Naver Map"
         }
@@ -378,6 +628,7 @@
         photo: "./assets/palace_gyeonghuigung_hero_1600.jfif",
         googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Gyeonghuigung+Palace+Seoul",
         naverMapUrl: "https://map.naver.com/v5/search/%EA%B2%BD%ED%9D%AC%EA%B6%81",
+        mapEmbedUrl: "https://maps.google.com/maps?q=Gyeonghuigung%20Palace%20Seoul&t=&z=16&ie=UTF8&iwloc=&output=embed",
         ko: {
           kicker: "서궐터 · 박물관 연계",
           name: "경희궁",
@@ -385,6 +636,13 @@
           alt: "경희궁 숭정전과 잔디 마당",
           summary: "다른 궁궐에 비해 비교적 조용하며, 서울역사박물관과 함께 가볍게 둘러보기 좋습니다.",
           tip: "긴 일정보다는 인근 박물관·광화문 서측 이동 중 짧은 경유지로 추천합니다.",
+          history: "광해군 때 건립된 조선의 서궐로, 위급할 때 왕이 피신하거나 머물던 보조 궁궐 역할을 했습니다. 현재는 일부 전각이 복원되어 시민 공원처럼 쓰입니다.",
+          highlights: "숭정전, 흥화문, 그리고 바로 옆 서울역사박물관·경교장 일대를 묶어 여유롭게 산책할 수 있습니다.",
+          hours: "09:00 ~ 18:00",
+          closed: "매주 월요일 휴궁",
+          admission: "무료",
+          route: "5호선 서대문역 4번 출구 · 소요 약 40분~1시간",
+          detailBtn: "상세 설명 & 지도 보기",
           gmap: "Google Maps",
           nmap: "네이버 지도"
         },
@@ -395,6 +653,13 @@
           alt: "Gyeonghuigung Palace Sungjeongjeon Hall and lawn",
           summary: "A quieter western palace site ideal for a short stop beside the Seoul Museum of History.",
           tip: "Best used as a brief detour between museum visits and western Gwanghwamun.",
+          history: "Constructed in the 17th century as Joseon's western palace, Gyeonghuigung now functions as a calm, open historic park.",
+          highlights: "Sungjeongjeon Hall, Heunghwamun Gate, and easy access to the Seoul Museum of History.",
+          hours: "09:00 – 18:00",
+          closed: "Closed Mondays",
+          admission: "Free",
+          route: "Seodaemun Sta. (Line 5) · ~40–60 min",
+          detailBtn: "Details & Map",
           gmap: "Google Maps",
           nmap: "Naver Map"
         }
@@ -412,6 +677,93 @@
     const langKoBtn = document.getElementById("langKoBtn");
     const langEnBtn = document.getElementById("langEnBtn");
     const savedFilterBtn = document.getElementById("savedFilterBtn");
+
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxCaption = document.getElementById("lightboxCaption");
+    const lightboxClose = document.getElementById("lightboxClose");
+
+    const detailModal = document.getElementById("detailModal");
+    const modalContent = document.getElementById("modalContent");
+
+    function openLightbox(src, alt, title) {
+      lightboxImg.src = src;
+      lightboxImg.alt = alt;
+      lightboxCaption.textContent = title;
+      lightbox.classList.add("open");
+      lightbox.setAttribute("aria-hidden", "false");
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+      lightbox.setAttribute("aria-hidden", "true");
+      lightboxImg.src = "";
+    }
+
+    function openDetailModal(palaceId) {
+      const p = PALACES.find((item) => item.id === palaceId);
+      if (!p) return;
+      const t = p[lang];
+      const labels = lang === "ko"
+        ? {
+            history: "역사 및 배경",
+            highlights: "관람 포인트",
+            hours: "관람 시간",
+            closed: "휴궁일",
+            admission: "입장료",
+            route: "교통 및 소요시간",
+            map: "위치 지도 (Google Maps)"
+          }
+        : {
+            history: "History & Background",
+            highlights: "Highlights",
+            hours: "Hours",
+            closed: "Closed",
+            admission: "Admission",
+            route: "Access & Duration",
+            map: "Location Map (Google Maps)"
+          };
+
+      modalContent.innerHTML = `
+        <button type="button" class="modal-close" id="modalClose" aria-label="Close">×</button>
+        <p class="palace-kicker">${t.kicker}</p>
+        <h2 class="palace-title">${t.name} <span class="sub-lang">${t.sub}</span></h2>
+        <div class="modal-section">
+          <h3>${labels.history}</h3>
+          <p>${t.history}</p>
+        </div>
+        <div class="modal-section">
+          <h3>${labels.highlights}</h3>
+          <p>${t.highlights}</p>
+        </div>
+        <div class="info-grid">
+          <div class="info-box"><strong>${labels.hours}</strong>${t.hours}</div>
+          <div class="info-box"><strong>${labels.closed}</strong>${t.closed}</div>
+          <div class="info-box"><strong>${labels.admission}</strong>${t.admission}</div>
+          <div class="info-box"><strong>${labels.route}</strong>${t.route}</div>
+        </div>
+        <div class="modal-section">
+          <h3>${labels.map}</h3>
+          <div class="map-frame-wrap">
+            <iframe src="${p.mapEmbedUrl}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="${t.name} map"></iframe>
+          </div>
+        </div>
+        <div class="palace-actions" style="margin-top: 16px;">
+          <a class="map-link primary" href="${p.googleMapsUrl}" target="_blank" rel="noopener noreferrer">${t.gmap}</a>
+          <a class="map-link" href="${p.naverMapUrl}" target="_blank" rel="noopener noreferrer">${t.nmap}</a>
+        </div>
+      `;
+
+      detailModal.classList.add("open");
+      detailModal.setAttribute("aria-hidden", "false");
+      document.getElementById("modalClose").addEventListener("click", closeDetailModal);
+    }
+
+    function closeDetailModal() {
+      detailModal.classList.remove("open");
+      detailModal.setAttribute("aria-hidden", "true");
+      modalContent.innerHTML = "";
+    }
 
     function render() {
       document.documentElement.lang = lang;
@@ -435,9 +787,10 @@
           const isSaved = savedIds.has(p.id);
           return `
             <article class="palace-card" data-palace-id="${p.id}">
-              <div class="palace-media">
+              <div class="palace-media" data-zoom-id="${p.id}">
                 <img src="${p.photo}" alt="${t.alt}" loading="lazy" />
                 <span class="order-badge">${p.order}</span>
+                <span class="zoom-hint">${lang === "ko" ? "크게 보기" : "Expand"}</span>
                 <button
                   type="button"
                   class="save-btn"
@@ -455,6 +808,7 @@
                 <p class="palace-summary">${t.summary}</p>
                 <p class="palace-tip">${t.tip}</p>
                 <div class="palace-actions">
+                  <button type="button" class="detail-btn" data-detail-id="${p.id}">${t.detailBtn}</button>
                   <a class="map-link primary" href="${p.googleMapsUrl}" target="_blank" rel="noopener noreferrer">${t.gmap}</a>
                   <a class="map-link" href="${p.naverMapUrl}" target="_blank" rel="noopener noreferrer">${t.nmap}</a>
                 </div>
@@ -466,13 +820,43 @@
     }
 
     grid.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-save-id]");
-      if (!btn) return;
-      const id = btn.dataset.saveId;
-      if (savedIds.has(id)) savedIds.delete(id);
-      else savedIds.add(id);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([...savedIds]));
-      render();
+      const saveBtn = e.target.closest("[data-save-id]");
+      if (saveBtn) {
+        const id = saveBtn.dataset.saveId;
+        if (savedIds.has(id)) savedIds.delete(id);
+        else savedIds.add(id);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...savedIds]));
+        render();
+        return;
+      }
+
+      const detailBtn = e.target.closest("[data-detail-id]");
+      if (detailBtn) {
+        openDetailModal(detailBtn.dataset.detailId);
+        return;
+      }
+
+      const zoomArea = e.target.closest("[data-zoom-id]");
+      if (zoomArea) {
+        const p = PALACES.find((item) => item.id === zoomArea.dataset.zoomId);
+        if (p) openLightbox(p.photo, p[lang].alt, `${p.order} · ${p[lang].name}`);
+      }
+    });
+
+    lightboxClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    detailModal.addEventListener("click", (e) => {
+      if (e.target === detailModal) closeDetailModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeLightbox();
+        closeDetailModal();
+      }
     });
 
     langKoBtn.addEventListener("click", () => {
@@ -497,14 +881,14 @@
 
     render();
   </script>
-<footer style="text-align: center; padding: 24px 16px; font-size: 13px; color: #555; border-top: 1px solid #ddd; margin-top: 40px;">
-  <p>
-    본 가이드의 궁궐 이미지는 Wikimedia Commons의 자료를 사용했으며, 
-    <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" style="color: #333; text-decoration: underline;">
-      CC BY-SA 4.0
-    </a> 
-    라이선스에 따라 제공됩니다.
-  </p>
-</footer>
+  <footer style="text-align: center; padding: 24px 16px; font-size: 13px; color: #555; border-top: 1px solid #ddd; margin-top: 40px;">
+    <p>
+      본 가이드의 궁궐 이미지는 Wikimedia Commons의 자료를 사용했으며,
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" style="color: #333; text-decoration: underline;">
+        CC BY-SA 4.0
+      </a>
+      라이선스에 따라 제공됩니다.
+    </p>
+  </footer>
 </body>
 </html>
