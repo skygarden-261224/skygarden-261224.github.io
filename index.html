@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seoul Five Grand Palaces · seoul-travel-guide-76qh</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --ink: #1d2120;
+      --muted: #5a625f;
+      --line: #e2ddd3;
+      --accent: #7a2e25;
+      --accent-soft: #f5ebe9;
+      --radius: 16px;
+      --shadow: 0 10px 28px rgba(29, 33, 32, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 18px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .project-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.45rem, 2.8vw, 2.1rem);
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button.ctrl-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button.ctrl-btn:hover {
+      border-color: var(--accent);
+    }
+
+    button.ctrl-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .palace-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 980px) {
+      .palace-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .palace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .palace-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .palace-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: #e9e4da;
+      overflow: hidden;
+    }
+
+    .palace-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .order-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(29, 33, 32, 0.82);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .save-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      border: none;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    .save-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .palace-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding: 18px;
+      gap: 10px;
+    }
+
+    .palace-kicker {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+
+    .palace-title {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: 1.25;
+    }
+
+    .palace-title .sub-lang {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .palace-summary {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+
+    .palace-tip {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8f6f1;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .palace-actions {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .map-link {
+      flex: 1 1 auto;
+      text-align: center;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      background: var(--surface);
+    }
+
+    .map-link.primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <span class="project-tag">seoul-travel-guide-76qh</span>
+        <h1 id="pageTitle">서울 5대 궁 여행 가이드</h1>
+        <p class="subtitle" id="pageSubtitle">경복궁 · 창덕궁 · 창경궁 · 덕수궁 · 경희궁 카드 템플릿</p>
+      </div>
+      <div class="controls">
+        <button type="button" class="ctrl-btn active" id="langKoBtn">한국어</button>
+        <button type="button" class="ctrl-btn" id="langEnBtn">English</button>
+        <button type="button" class="ctrl-btn" id="savedFilterBtn">저장만 보기</button>
+      </div>
+    </header>
+
+    <main class="palace-grid" id="palaceGrid"></main>
+  </div>
+
+  <script>
+    const PALACES = [
+      {
+        id: "gyeongbokgung",
+        order: "01",
+        photo: "./assets/palace_gyeongbokgung_hero_1600.jpg",
+        googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Gyeongbokgung+Palace+Seoul",
+        naverMapUrl: "https://map.naver.com/v5/search/%EA%B2%BD%EB%B3%B5%EA%B6%81",
+        ko: {
+          kicker: "조선의 법궁 · 대표 코스",
+          name: "경복궁",
+          sub: "Gyeongbokgung Palace",
+          alt: "경복궁 전각과 북악산 전경",
+          summary: "조선 왕조의 중심 궁궐로 규모가 가장 크며, 근정전·경회루 동선과 첫 방문객 코스로 적합합니다.",
+          tip: "오전 일찍 방문하면 인파가 덜하고 인근 북촌·서촌 이동이 수월합니다.",
+          gmap: "Google Maps",
+          nmap: "네이버 지도"
+        },
+        en: {
+          kicker: "Main Joseon Palace",
+          name: "Gyeongbokgung Palace",
+          sub: "Gwanghwamun Axis",
+          alt: "Gyeongbokgung Palace halls with Mount Bugaksan behind",
+          summary: "The largest of Seoul's Five Grand Palaces, anchored by Geunjeongjeon Hall and Gyeonghoeru Pavilion.",
+          tip: "Arrive early for quieter courtyards and easy walks toward Bukchon or Seochon.",
+          gmap: "Google Maps",
+          nmap: "Naver Map"
+        }
+      },
+      {
+        id: "changdeokgung",
+        order: "02",
+        photo: "./assets/palace_changdeokgung_hero_1600.jpg",
+        googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Changdeokgung+Palace+Seoul",
+        naverMapUrl: "https://map.naver.com/v5/search/%EC%B0%BD%EB%8D%95%EA%B6%81",
+        ko: {
+          kicker: "유네스코 세계유산 · 후원 예약 필수",
+          name: "창덕궁",
+          sub: "Changdeokgung Palace",
+          alt: "창덕궁 인정전과 후원 연못 풍경",
+          summary: "지형을 살린 배치와 인정전·후원이 돋보이며, 유네스코 세계유산으로 등재된 궁궐입니다.",
+          tip: "후원(비원) 관람은 회차별 인원 제한이 있으므로 사전 예약 여부를 먼저 확인하세요.",
+          gmap: "Google Maps",
+          nmap: "네이버 지도"
+        },
+        en: {
+          kicker: "UNESCO Heritage · Secret Garden",
+          name: "Changdeokgung Palace",
+          sub: "Huwon Timed Entry",
+          alt: "Changdeokgung Palace courtyard and Secret Garden pond",
+          summary: "Renowned for integrating pavilions into forested slopes, highlighted by Injeongjeon and the Secret Garden.",
+          tip: "Check timed-entry availability for Huwon (Secret Garden) before planning your day.",
+          gmap: "Google Maps",
+          nmap: "Naver Map"
+        }
+      },
+      {
+        id: "changgyeonggung",
+        order: "03",
+        photo: "./assets/palace_changgyeonggung_hero_1600.jfif",
+        googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Changgyeonggung+Palace+Seoul",
+        naverMapUrl: "https://map.naver.com/v5/search/%EC%B0%BD%EA%B2%BD%EA%B6%81",
+        ko: {
+          kicker: "창덕궁 연계 산책 · 온실",
+          name: "창경궁",
+          sub: "Changgyeonggung Palace",
+          alt: "창경궁 춘당지와 전각 산책로",
+          summary: "창덕궁과 인접해 연계 관람하기 좋고, 온실과 연못 주변 산책로가 차분한 분위기를 줍니다.",
+          tip: "창덕궁과 묶어 반나절 코스로 잡으면 이동 동선을 아낄 수 있습니다.",
+          gmap: "Google Maps",
+          nmap: "네이버 지도"
+        },
+        en: {
+          kicker: "Quiet Stroll · Linked Loop",
+          name: "Changgyeonggung Palace",
+          sub: "Beside Changdeokgung",
+          alt: "Changgyeonggung Palace pond and walking paths",
+          summary: "Set beside Changdeokgung with calmer garden paths, ponds, and a historic glasshouse.",
+          tip: "Pair it with Changdeokgung for a compact half-day palace loop.",
+          gmap: "Google Maps",
+          nmap: "Naver Map"
+        }
+      },
+      {
+        id: "deoksugung",
+        order: "04",
+        photo: "./assets/palace_deoksugung_hero_1600.jpg",
+        googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Deoksugung+Palace+Seoul",
+        naverMapUrl: "https://map.naver.com/v5/search/%EB%8D%95%EC%88%98%EA%B6%81",
+        ko: {
+          kicker: "시청역 접근성 · 석조전",
+          name: "덕수궁",
+          sub: "Deoksugung Palace",
+          alt: "덕수궁 중화전과 석조전 일대",
+          summary: "시청역 접근성이 뛰어나며 대한제국기 건축과 돌담길 산책을 함께 즐기기 좋습니다.",
+          tip: "저녁 조명 시간대나 덕수궁 돌담길 코스와 함께 배치하면 만족도가 높습니다.",
+          gmap: "Google Maps",
+          nmap: "네이버 지도"
+        },
+        en: {
+          kicker: "City Hall Stop · Stone Hall",
+          name: "Deoksugung Palace",
+          sub: "Joseon Meets Empire",
+          alt: "Deoksugung Palace traditional halls and Seokjojeon",
+          summary: "Steps from City Hall Station, blending traditional timber halls with Korean Empire architecture.",
+          tip: "Great for late-afternoon visits paired with the Deoksugung Doldam-gil stone wall path.",
+          gmap: "Google Maps",
+          nmap: "Naver Map"
+        }
+      },
+      {
+        id: "gyeonghuigung",
+        order: "05",
+        photo: "./assets/palace_gyeonghuigung_hero_1600.jfif",
+        googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Gyeonghuigung+Palace+Seoul",
+        naverMapUrl: "https://map.naver.com/v5/search/%EA%B2%BD%ED%9D%AC%EA%B6%81",
+        ko: {
+          kicker: "서궐터 · 박물관 연계",
+          name: "경희궁",
+          sub: "Gyeonghuigung Palace",
+          alt: "경희궁 숭정전과 잔디 마당",
+          summary: "다른 궁궐에 비해 비교적 조용하며, 서울역사박물관과 함께 가볍게 둘러보기 좋습니다.",
+          tip: "긴 일정보다는 인근 박물관·광화문 서측 이동 중 짧은 경유지로 추천합니다.",
+          gmap: "Google Maps",
+          nmap: "네이버 지도"
+        },
+        en: {
+          kicker: "Western Palace · Calm Stop",
+          name: "Gyeonghuigung Palace",
+          sub: "Museum Detour",
+          alt: "Gyeonghuigung Palace Sungjeongjeon Hall and lawn",
+          summary: "A quieter western palace site ideal for a short stop beside the Seoul Museum of History.",
+          tip: "Best used as a brief detour between museum visits and western Gwanghwamun.",
+          gmap: "Google Maps",
+          nmap: "Naver Map"
+        }
+      }
+    ];
+
+    const STORAGE_KEY = "seoul_travel_guide_76qh_saved";
+    let lang = "ko";
+    let onlySaved = false;
+    let savedIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+
+    const grid = document.getElementById("palaceGrid");
+    const pageTitle = document.getElementById("pageTitle");
+    const pageSubtitle = document.getElementById("pageSubtitle");
+    const langKoBtn = document.getElementById("langKoBtn");
+    const langEnBtn = document.getElementById("langEnBtn");
+    const savedFilterBtn = document.getElementById("savedFilterBtn");
+
+    function render() {
+      document.documentElement.lang = lang;
+      pageTitle.textContent = lang === "ko" ? "서울 5대 궁 여행 가이드" : "Seoul Five Grand Palaces";
+      pageSubtitle.textContent =
+        lang === "ko"
+          ? "경복궁 · 창덕궁 · 창경궁 · 덕수궁 · 경희궁 카드 템플릿"
+          : "Gyeongbokgung · Changdeokgung · Changgyeonggung · Deoksugung · Gyeonghuigung";
+      savedFilterBtn.textContent = lang === "ko" ? "저장만 보기" : "Saved Only";
+
+      const list = onlySaved ? PALACES.filter((p) => savedIds.has(p.id)) : PALACES;
+
+      if (list.length === 0) {
+        grid.innerHTML = `<p class="subtitle">${lang === "ko" ? "저장된 궁궐 카드가 없습니다." : "No saved palace cards yet."}</p>`;
+        return;
+      }
+
+      grid.innerHTML = list
+        .map((p) => {
+          const t = p[lang];
+          const isSaved = savedIds.has(p.id);
+          return `
+            <article class="palace-card" data-palace-id="${p.id}">
+              <div class="palace-media">
+                <img src="${p.photo}" alt="${t.alt}" loading="lazy" />
+                <span class="order-badge">${p.order}</span>
+                <button
+                  type="button"
+                  class="save-btn"
+                  aria-pressed="${isSaved}"
+                  aria-label="${t.name}"
+                  data-save-id="${p.id}"
+                >${isSaved ? "★" : "☆"}</button>
+              </div>
+              <div class="palace-body">
+                <p class="palace-kicker">${t.kicker}</p>
+                <h2 class="palace-title">
+                  ${t.name}
+                  <span class="sub-lang">${t.sub}</span>
+                </h2>
+                <p class="palace-summary">${t.summary}</p>
+                <p class="palace-tip">${t.tip}</p>
+                <div class="palace-actions">
+                  <a class="map-link primary" href="${p.googleMapsUrl}" target="_blank" rel="noopener noreferrer">${t.gmap}</a>
+                  <a class="map-link" href="${p.naverMapUrl}" target="_blank" rel="noopener noreferrer">${t.nmap}</a>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    grid.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-save-id]");
+      if (!btn) return;
+      const id = btn.dataset.saveId;
+      if (savedIds.has(id)) savedIds.delete(id);
+      else savedIds.add(id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...savedIds]));
+      render();
+    });
+
+    langKoBtn.addEventListener("click", () => {
+      lang = "ko";
+      langKoBtn.classList.add("active");
+      langEnBtn.classList.remove("active");
+      render();
+    });
+
+    langEnBtn.addEventListener("click", () => {
+      lang = "en";
+      langEnBtn.classList.add("active");
+      langKoBtn.classList.remove("active");
+      render();
+    });
+
+    savedFilterBtn.addEventListener("click", () => {
+      onlySaved = !onlySaved;
+      savedFilterBtn.classList.toggle("active", onlySaved);
+      render();
+    });
+
+    render();
+  </script>
+<footer style="text-align: center; padding: 24px 16px; font-size: 13px; color: #555; border-top: 1px solid #ddd; margin-top: 40px;">
+  <p>
+    본 가이드의 궁궐 이미지는 Wikimedia Commons의 자료를 사용했으며, 
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" style="color: #333; text-decoration: underline;">
+      CC BY-SA 4.0
+    </a> 
+    라이선스에 따라 제공됩니다.
+  </p>
+</footer>
+</body>
+</html>
