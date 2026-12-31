@@ -236,6 +236,18 @@
       color: var(--muted);
     }
 
+    .photo-credit {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .photo-credit a {
+      color: var(--ink);
+      text-decoration: underline;
+    }
+
     .palace-actions {
       margin-top: auto;
       padding-top: 8px;
@@ -306,6 +318,17 @@
       color: #f3f1ec;
       margin-top: 12px;
       font-size: 0.95rem;
+    }
+
+    .lightbox-credit {
+      color: #cfc9be;
+      margin-top: 6px;
+      font-size: 0.82rem;
+    }
+
+    .lightbox-credit a {
+      color: #fff;
+      text-decoration: underline;
     }
 
     .close-overlay-btn {
@@ -431,7 +454,7 @@
       <div class="controls">
         <button type="button" class="ctrl-btn active" id="langKoBtn">한국어</button>
         <button type="button" class="ctrl-btn" id="langEnBtn">English</button>
-        <button type="button" class="ctrl-btn" id="savedFilterBtn">저장만 보기</button>
+        <button type="button" class="ctrl-btn" id="savedFilterBtn" aria-pressed="false">저장만 보기 (0)</button>
       </div>
     </header>
 
@@ -444,6 +467,7 @@
     <div class="lightbox-inner">
       <img id="lightboxImg" src="" alt="" />
       <p class="lightbox-caption" id="lightboxCaption"></p>
+      <p class="lightbox-credit" id="lightboxCredit"></p>
     </div>
   </div>
 
@@ -453,11 +477,18 @@
   </div>
 
   <script>
+    const CC_BY_SA_40_URL = "https://creativecommons.org/licenses/by-sa/4.0/";
+
     const PALACES = [
       {
         id: "gyeongbokgung",
         order: "01",
         photo: "./assets/palace_gyeongbokgung_hero_1600.jpg",
+        credit: {
+          author: "Wikimedia Commons 기여자",
+          sourceUrl: "https://commons.wikimedia.org/wiki/Category:Gyeongbokgung",
+          licenseUrl: CC_BY_SA_40_URL
+        },
         googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Gyeongbokgung+Palace+Seoul",
         naverMapUrl: "https://map.naver.com/v5/search/%EA%B2%BD%EB%B3%B5%EA%B6%81",
         mapEmbedUrl: "https://maps.google.com/maps?q=Gyeongbokgung%20Palace%20Seoul&t=&z=16&ie=UTF8&iwloc=&output=embed",
@@ -500,6 +531,11 @@
         id: "changdeokgung",
         order: "02",
         photo: "./assets/palace_changdeokgung_hero_1600.jpg",
+        credit: {
+          author: "Wikimedia Commons 기여자",
+          sourceUrl: "https://commons.wikimedia.org/wiki/Category:Changdeokgung",
+          licenseUrl: CC_BY_SA_40_URL
+        },
         googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Changdeokgung+Palace+Seoul",
         naverMapUrl: "https://map.naver.com/v5/search/%EC%B0%BD%EB%8D%95%EA%B6%81",
         mapEmbedUrl: "https://maps.google.com/maps?q=Changdeokgung%20Palace%20Seoul&t=&z=16&ie=UTF8&iwloc=&output=embed",
@@ -542,6 +578,11 @@
         id: "changgyeonggung",
         order: "03",
         photo: "./assets/palace_changgyeonggung_hero_1600.jfif",
+        credit: {
+          author: "Wikimedia Commons 기여자",
+          sourceUrl: "https://commons.wikimedia.org/wiki/Category:Changgyeonggung",
+          licenseUrl: CC_BY_SA_40_URL
+        },
         googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Changgyeonggung+Palace+Seoul",
         naverMapUrl: "https://map.naver.com/v5/search/%EC%B0%BD%EA%B2%BD%EA%B6%81",
         mapEmbedUrl: "https://maps.google.com/maps?q=Changgyeonggung%20Palace%20Seoul&t=&z=16&ie=UTF8&iwloc=&output=embed",
@@ -584,6 +625,11 @@
         id: "deoksugung",
         order: "04",
         photo: "./assets/palace_deoksugung_hero_1600.jpg",
+        credit: {
+          author: "Wikimedia Commons 기여자",
+          sourceUrl: "https://commons.wikimedia.org/wiki/Category:Deoksugung",
+          licenseUrl: CC_BY_SA_40_URL
+        },
         googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Deoksugung+Palace+Seoul",
         naverMapUrl: "https://map.naver.com/v5/search/%EB%8D%95%EC%88%98%EA%B6%81",
         mapEmbedUrl: "https://maps.google.com/maps?q=Deoksugung%20Palace%20Seoul&t=&z=16&ie=UTF8&iwloc=&output=embed",
@@ -626,6 +672,11 @@
         id: "gyeonghuigung",
         order: "05",
         photo: "./assets/palace_gyeonghuigung_hero_1600.jfif",
+        credit: {
+          author: "Wikimedia Commons 기여자",
+          sourceUrl: "https://commons.wikimedia.org/wiki/Category:Gyeonghuigung",
+          licenseUrl: CC_BY_SA_40_URL
+        },
         googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Gyeonghuigung+Palace+Seoul",
         naverMapUrl: "https://map.naver.com/v5/search/%EA%B2%BD%ED%9D%AC%EA%B6%81",
         mapEmbedUrl: "https://maps.google.com/maps?q=Gyeonghuigung%20Palace%20Seoul&t=&z=16&ie=UTF8&iwloc=&output=embed",
@@ -681,15 +732,26 @@
     const lightbox = document.getElementById("lightbox");
     const lightboxImg = document.getElementById("lightboxImg");
     const lightboxCaption = document.getElementById("lightboxCaption");
+    const lightboxCredit = document.getElementById("lightboxCredit");
     const lightboxClose = document.getElementById("lightboxClose");
 
     const detailModal = document.getElementById("detailModal");
     const modalContent = document.getElementById("modalContent");
 
-    function openLightbox(src, alt, title) {
-      lightboxImg.src = src;
-      lightboxImg.alt = alt;
-      lightboxCaption.textContent = title;
+    function buildCreditHtml(palace) {
+      const c = palace.credit;
+      if (lang === "ko") {
+        return `사진 출처: Wikimedia Commons (${c.author}) · <a href="${c.sourceUrl}" target="_blank" rel="noopener noreferrer">원본</a> · <a href="${c.licenseUrl}" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>`;
+      }
+      return `Photo: Wikimedia Commons (${c.author}) · <a href="${c.sourceUrl}" target="_blank" rel="noopener noreferrer">Source</a> · <a href="${c.licenseUrl}" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>`;
+    }
+
+    function openLightbox(palace) {
+      const t = palace[lang];
+      lightboxImg.src = palace.photo;
+      lightboxImg.alt = t.alt;
+      lightboxCaption.textContent = `${palace.order} · ${t.name}`;
+      lightboxCredit.innerHTML = buildCreditHtml(palace);
       lightbox.classList.add("open");
       lightbox.setAttribute("aria-hidden", "false");
     }
@@ -698,6 +760,7 @@
       lightbox.classList.remove("open");
       lightbox.setAttribute("aria-hidden", "true");
       lightboxImg.src = "";
+      lightboxCredit.innerHTML = "";
     }
 
     function openDetailModal(palaceId) {
@@ -728,6 +791,7 @@
         <button type="button" class="modal-close" id="modalClose" aria-label="Close">×</button>
         <p class="palace-kicker">${t.kicker}</p>
         <h2 class="palace-title">${t.name} <span class="sub-lang">${t.sub}</span></h2>
+        <p class="photo-credit" style="margin-top: 8px;">${buildCreditHtml(p)}</p>
         <div class="modal-section">
           <h3>${labels.history}</h3>
           <p>${t.history}</p>
@@ -766,13 +830,16 @@
     }
 
     function render() {
+      const savedCount = savedIds.size;
       document.documentElement.lang = lang;
       pageTitle.textContent = lang === "ko" ? "서울 5대 궁 여행 가이드" : "Seoul Five Grand Palaces";
       pageSubtitle.textContent =
         lang === "ko"
           ? "경복궁 · 창덕궁 · 창경궁 · 덕수궁 · 경희궁 카드 템플릿"
           : "Gyeongbokgung · Changdeokgung · Changgyeonggung · Deoksugung · Gyeonghuigung";
-      savedFilterBtn.textContent = lang === "ko" ? "저장만 보기" : "Saved Only";
+      savedFilterBtn.textContent =
+        lang === "ko" ? `저장만 보기 (${savedCount})` : `Saved Only (${savedCount})`;
+      savedFilterBtn.setAttribute("aria-pressed", String(onlySaved));
 
       const list = onlySaved ? PALACES.filter((p) => savedIds.has(p.id)) : PALACES;
 
@@ -807,6 +874,7 @@
                 </h2>
                 <p class="palace-summary">${t.summary}</p>
                 <p class="palace-tip">${t.tip}</p>
+                <p class="photo-credit">${buildCreditHtml(p)}</p>
                 <div class="palace-actions">
                   <button type="button" class="detail-btn" data-detail-id="${p.id}">${t.detailBtn}</button>
                   <a class="map-link primary" href="${p.googleMapsUrl}" target="_blank" rel="noopener noreferrer">${t.gmap}</a>
@@ -839,7 +907,7 @@
       const zoomArea = e.target.closest("[data-zoom-id]");
       if (zoomArea) {
         const p = PALACES.find((item) => item.id === zoomArea.dataset.zoomId);
-        if (p) openLightbox(p.photo, p[lang].alt, `${p.order} · ${p[lang].name}`);
+        if (p) openLightbox(p);
       }
     });
 
